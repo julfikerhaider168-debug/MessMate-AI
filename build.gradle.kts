@@ -1,5 +1,6 @@
 plugins {
-    id("com.android.application") version "8.7.3" apply false
+    // AGP 8.12+ is the minimum supported by KSP 2.3.x.
+    id("com.android.application") version "8.13.2" apply false
     // Kotlin 2.3.x is required: Firebase BoM 35.x (firebase-auth 25.x) ships Kotlin 2.4 metadata,
     // which older Kotlin compilers (2.0.x) cannot read.
     id("org.jetbrains.kotlin.android") version "2.3.21" apply false
