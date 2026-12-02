@@ -87,7 +87,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (user != null) viewModelScope.launch { loadForUser() }
     }
 
-    private fun update(block: (AppUiState) -> AppUiState) { _state.value = block(_state.value) }
+    private inline fun update(block: (AppUiState) -> AppUiState) { _state.value = block(_state.value) }
     private fun fail(error: Throwable) {
         update { it.copy(working = false, loading = false, error = error.message ?: "Something went wrong") }
     }
