@@ -59,7 +59,9 @@ jobs:
             | grep -E 'Alias name|Owner|SHA1|SHA256'
 
       - name: Resolve dependencies
-        run: ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > dependencies.txt && tail -n 5 dependencies.txt
+        run: |
+          ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > dependencies.txt
+          grep -E 'FAILED|Could not' dependencies.txt && exit 1 || tail -n 5 dependencies.txt
 
       - name: Run unit tests and build Debug APK
         run: ./gradlew --no-daemon --stacktrace clean testDebugUnitTest assembleDebug
@@ -69,7 +71,8 @@ jobs:
 
       - name: Gradle signing report
         if: success()
-        run: ./gradlew --no-daemon :app:signingReport | sed -n '/Variant: debug$/,/^-----/p' | tee signing-report.txt
+        run: |
+          ./gradlew --no-daemon :app:signingReport | sed -n '/Variant: debug$/,/^-----/p' | tee signing-report.txt
 
       - name: Upload Debug APK
         if: success()
