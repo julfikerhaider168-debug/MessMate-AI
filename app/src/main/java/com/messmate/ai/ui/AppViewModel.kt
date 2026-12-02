@@ -261,7 +261,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 market = market, otherExpenses = other, payments = payments, monthlyBills = monthlyBills, requests = requests,
                 monthRecord = monthRecord, monthRecords = monthRecords, adminHistory = adminHistory, monthEvents = monthEvents, loading = false) }
             if (profile?.memberId?.isNotBlank() == true) loadThread(profile.memberId)
-            update { it.copy(pendingSyncCount = repository.pendingCount()) }
+            val pendingCount = repository.pendingCount()
+            update { it.copy(pendingSyncCount = pendingCount) }
         }.onFailure(::fail)
     }
 
@@ -454,7 +455,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         repository.markMessagesRead(memberId, repository.auth.currentUser?.uid.orEmpty())
         val updatedMessages = repository.messages(memberId)
-        update { it.copy(chatMessages = updatedMessages, pendingSyncCount = repository.pendingCount()) }
+        val pendingCount = repository.pendingCount()
+        update { it.copy(chatMessages = updatedMessages, pendingSyncCount = pendingCount) }
     }
 
     fun sendChatMessage(memberId: String, body: String) = viewModelScope.launch {
@@ -468,7 +470,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val message = ChatMessage(memberId = memberId, senderUid = profile.uid, senderName = profile.fullName, body = body.trim())
         runCatching {
             repository.sendMessage(message)
-            update { it.copy(pendingSyncCount = repository.pendingCount()) }
+            val pendingCount = repository.pendingCount()
+            update { it.copy(pendingSyncCount = pendingCount) }
             loadThread(memberId)
         }.onFailure(::fail)
     }
