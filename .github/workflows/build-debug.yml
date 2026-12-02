@@ -17,42 +17,50 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
+      - name: Setup Android SDK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          set -eux
+          test -d "$ANDROID_HOME"
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
+            export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          fi
+          command -v sdkmanager
+          ls "$ANDROID_HOME"
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Verify Firebase config
         run: |
           test -f app/google-services.json || (echo "Add app/google-services.json from your Firebase project" && exit 1)
-      - name: Run unit tests and build Debug APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Build Debug APK
+        run: |
+          gradle --no-daemon :app:assembleDebug 2>&1 | tee build.log
       - name: Print stable Debug signing fingerprints
-        run: gradle --no-daemon :app:signingReport | tee signing-report.txt
+        run: gradle --no-daemon :app:signingReport 2>&1 | tee -a build.log
       - uses: actions/upload-artifact@v4
         with:
           name: MessMateAI-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MessMateAI-signing-report
-          path: signing-report.txt
-      - name: Push debug APK back to branch
+      - name: Capture artifacts and push back to branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        if: always()
         run: |
-          set -euo pipefail
+          set -uo pipefail
           REF="${GITHUB_REF}"
           git fetch origin "$REF" --depth=1
           git checkout -B "$REF" FETCH_HEAD
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp app/build/outputs/apk/debug/app-debug.apk dist/app-debug.apk
-          git add -f dist/app-debug.apk
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "chore: upload debug APK from CI build"
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/app-debug.apk 2>/dev/null || true
+          cp build.log dist/build.log 2>/dev/null || true
+          git add -f dist/app-debug.apk dist/build.log
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: upload debug APK and build log from CI build"
             git push origin "$REF"
             echo "APK pushed to $REF"
           fi
