@@ -64,7 +64,26 @@ jobs:
           grep -E 'FAILED|Could not' dependencies.txt && exit 1 || tail -n 5 dependencies.txt
 
       - name: Run unit tests and build Debug APK
-        run: ./gradlew --no-daemon --stacktrace clean testDebugUnitTest assembleDebug
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace clean testDebugUnitTest assembleDebug 2>&1 | tee gradle-build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          # Surface the real compiler / Gradle errors as annotations on the run page.
+          test -f gradle-build.log || exit 0
+          grep -E '^e: |^w: .*(deprecated|unresolved)|error:|FAILED|What went wrong|Execution failed|Could not|Caused by|There were failing tests|Test.*FAILED|AssertionError|\* What went wrong' -A3 gradle-build.log \
+            | grep -v '^--$' | awk '!seen[$0]++' | head -n 400 > gradle-errors.txt || true
+          [ -s gradle-errors.txt ] || tail -n 80 gradle-build.log > gradle-errors.txt
+          split -l 25 gradle-errors.txt chunk_
+          n=0
+          for c in chunk_*; do
+            n=$((n+1)); [ $n -gt 9 ] && break
+            msg=$(sed -e 's/%/%25/g' "$c" | awk 'BEGIN{ORS="%0A"}{print}')
+            echo "::error title=Build errors part $n::$msg"
+          done
+          { echo '## Build errors'; echo '```'; head -n 200 gradle-errors.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify Debug APK (package, signing, Firebase config)
         run: bash .github/scripts/verify-debug-apk.sh "$APK_PATH"
@@ -88,6 +107,7 @@ jobs:
         with:
           name: MessMateAI-debug-reports
           path: |
+            gradle-build.log
             apk-verification-report.txt
             signing-report.txt
             app/build/reports/tests/testDebugUnitTest/
