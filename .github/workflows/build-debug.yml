@@ -51,7 +51,9 @@ jobs:
         if: always()
         run: |
           set -uo pipefail
+          BRANCH="${GITHUB_REF#refs/heads/}"
           {
+            echo "=== branch: $BRANCH ==="
             echo "=== android/java env ==="
             env | grep -iE "android|java_home" || true
             echo "=== sdk-setup.log ==="
@@ -66,11 +68,11 @@ jobs:
           cp build.log dist/build.log 2>/dev/null || true
           cp sdk-setup.log dist/sdk-setup.log 2>/dev/null || true
           cp app/build/outputs/apk/debug/app-debug.apk dist/app-debug.apk 2>/dev/null || true
-          git fetch origin "$GITHUB_REF" --depth=1
-          git checkout -B "$GITHUB_REF" FETCH_HEAD
+          git fetch origin "$BRANCH" --depth=1
+          git checkout -B "$BRANCH" FETCH_HEAD
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f dist/
           git commit -m "chore: CI diagnostics and debug APK" --allow-empty
-          git push origin "$GITHUB_REF" || echo "PUSH_FAILED"
+          git push origin "$BRANCH"
           echo "CAPTURE_PUSHED"
