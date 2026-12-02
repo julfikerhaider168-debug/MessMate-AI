@@ -38,9 +38,10 @@ jobs:
           test -f app/google-services.json || (echo "Add app/google-services.json from your Firebase project" && exit 1)
       - name: Build Debug APK
         run: |
+          set -o pipefail
           gradle --no-daemon :app:assembleDebug 2>&1 | tee build.log
       - name: Print stable Debug signing fingerprints
-        run: gradle --no-daemon :app:signingReport 2>&1 | tee -a build.log
+        run: gradle --no-daemon :app:signingReport 2>&1 | tee -a build.log || true
       - uses: actions/upload-artifact@v4
         with:
           name: MessMateAI-debug
