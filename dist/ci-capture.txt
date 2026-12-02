@@ -953,6 +953,7 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
@@ -960,9 +961,9 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies
-> Task :app:checkDebugDuplicateClasses
-> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
+> Task :app:checkDebugDuplicateClasses
+> Task :app:kspDebugKotlin
 > Task :app:mergeExtDexDebug
 > Task :app:mergeDebugJniLibFolders
 > Task :app:mergeLibDexDebug
@@ -974,28 +975,61 @@ Daemon will be stopped at the end of the build
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/screens/AttendanceScreen.kt:79:36 'val Icons.Filled.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Send.
+w: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/screens/HomeScreen.kt:54:113 'val Icons.Filled.Chat: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Chat.
+w: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/screens/HomeScreen.kt:55:113 'val Icons.Filled.ReceiptLong: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ReceiptLong.
+w: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/screens/MessagesScreen.kt:62:36 'val Icons.Filled.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Send.
+w: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/screens/MoreScreens.kt:23:102 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/screens/MoreScreens.kt:38:109 'val Icons.Filled.ReceiptLong: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ReceiptLong.
 
-> Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/AppViewModel.kt:264:60 Suspension functions can only be called within coroutine body.
-e: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/AppViewModel.kt:457:88 Suspension functions can only be called within coroutine body.
-e: file:///home/runner/work/MessMate-AI/MessMate-AI/app/src/main/java/com/messmate/ai/ui/AppViewModel.kt:471:60 Suspension functions can only be called within coroutine body.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796227348488.json
+> Task :app:compileDebugJavaWithJavac
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796227644899.json
 
-FAILURE: Build failed with an exception.
+BUILD SUCCESSFUL in 4m 16s
+38 actionable tasks: 38 executed
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
 
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+> Task :app:signingReport
+Variant: debug
+Config: messmateDebug
+Store: /home/runner/work/MessMate-AI/MessMate-AI/app/messmate-debug.keystore
+Alias: messmate-debug
+MD5: C4:96:8D:49:36:61:E0:9C:C5:AB:32:38:8F:33:0D:76
+SHA1: 4C:81:7D:75:7C:01:57:72:6E:6D:EB:70:F3:B9:87:26:C6:39:07:DF
+SHA-256: A4:99:86:96:E4:48:27:8F:AD:4A:DF:6F:5A:68:2A:57:BF:E3:1D:E4:75:CB:97:D0:D6:51:98:50:7E:A9:A9:A7
+Valid until: Sunday, April 19, 2054
+----------
+Variant: release
+Config: release
+Store: null
+Alias: null
+----------
+Variant: debugAndroidTest
+Config: messmateDebug
+Store: /home/runner/work/MessMate-AI/MessMate-AI/app/messmate-debug.keystore
+Alias: messmate-debug
+MD5: C4:96:8D:49:36:61:E0:9C:C5:AB:32:38:8F:33:0D:76
+SHA1: 4C:81:7D:75:7C:01:57:72:6E:6D:EB:70:F3:B9:87:26:C6:39:07:DF
+SHA-256: A4:99:86:96:E4:48:27:8F:AD:4A:DF:6F:5A:68:2A:57:BF:E3:1D:E4:75:CB:97:D0:D6:51:98:50:7E:A9:A9:A7
+Valid until: Sunday, April 19, 2054
+----------
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796227898179.json
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 2m 53s
-30 actionable tasks: 30 executed
+BUILD SUCCESSFUL in 10s
+1 actionable task: 1 executed
 === apk dir ===
-no apk dir
+total 22804
+drwxr-xr-x 2 runner runner     4096 Dec  2 16:11 .
+drwxr-xr-x 3 runner runner     4096 Dec  2 16:11 ..
+-rw-r--r-- 1 runner runner 23337198 Dec  2 16:11 app-debug.apk
+-rw-r--r-- 1 runner runner      399 Dec  2 16:11 output-metadata.json
