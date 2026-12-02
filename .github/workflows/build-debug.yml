@@ -60,8 +60,10 @@ jobs:
 
       - name: Resolve dependencies
         run: |
-          ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath > dependencies.txt
-          grep -E 'FAILED|Could not' dependencies.txt && exit 1 || tail -n 5 dependencies.txt
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace :app:dependencies --configuration debugRuntimeClasspath 2>&1 | tee gradle-build.log > dependencies.txt
+          if grep -E 'FAILED|Could not' dependencies.txt; then exit 1; fi
+          tail -n 5 dependencies.txt
 
       - name: Run unit tests and build Debug APK
         run: |
